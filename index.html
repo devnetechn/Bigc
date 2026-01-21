@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIG-C Foodhouse</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="container">
+                <div class="logo">
+                    <img src="images/bigc.jpg" alt="BIG-C Foodhouse Logo" class="logo-img">
+                    <div class="logo-text">
+                        <h1>BIG-<span>C</span></h1>
+                        <p>Foodhouse</p>
+                    </div>
+                </div>
+                <nav class="nav">
+                    <a href="#menu">Menu</a>
+                    <a href="#about">About</a>
+                    <a href="#contact">Contact</a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-content">
+                <img src="images/bigc.jpg" alt="BIG-C Foodhouse" class="hero-logo">
+                <h2>Delicious Food,<br>Delivered Fresh</h2>
+                <p>Experience the best local flavors at BIG-C Foodhouse</p>
+                <a href="#menu" class="btn-primary">View Our Menu</a>
+            </div>
+        </section>
+
+        <!-- Menu Section -->
+        <section id="menu" class="menu-section">
+            <div class="container">
+                <h2 class="section-title">Our Menu</h2>
+
+                <!-- Search and Filter -->
+                <div class="search-filter-container">
+                    <div class="search-bar">
+                        <span class="search-icon">🔍</span>
+                        <input
+                            type="text"
+                            v-model="searchQuery"
+                            placeholder="Search menu items..."
+                            class="search-input">
+                        <button v-if="searchQuery" class="clear-search" @click="searchQuery = ''">&times;</button>
+                    </div>
+                    <div class="category-dropdown">
+                        <select v-model="selectedCategory" class="category-select">
+                            <option v-for="category in categories" :key="category" :value="category">
+                                {{ category }}
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Menu Grid -->
+                <div class="menu-grid">
+                    <div
+                        v-for="item in filteredMenu"
+                        :key="item.id"
+                        class="menu-card"
+                        @click="openModal(item)">
+                        <div class="menu-image">
+                            <img :src="item.image" :alt="item.name">
+                            <span class="category-badge">{{ item.category }}</span>
+                            <span v-if="item.sizes" class="has-sizes-badge">View Sizes</span>
+                        </div>
+                        <div class="menu-info">
+                            <h3>{{ item.name }}</h3>
+                            <p class="description">{{ item.description }}</p>
+                            <div class="menu-footer">
+                                <span class="price" v-if="item.price > 0">₱{{ item.price.toFixed(2) }}</span>
+                                <span class="price" v-else>Ask for price</span>
+                                <button class="btn-order">View Details</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div v-if="filteredMenu.length === 0" class="empty-state">
+                    <p v-if="searchQuery">No items found for "{{ searchQuery }}"</p>
+                    <p v-else>No items found in this category.</p>
+                    <button v-if="searchQuery || selectedCategory !== 'All'" class="btn-reset" @click="searchQuery = ''; selectedCategory = 'All'">Show All Items</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="about-section">
+            <div class="container">
+                <h2 class="section-title">About Us</h2>
+                <div class="about-content">
+                    <p>Welcome to <strong>BIG-C Foodhouse</strong>! We serve delicious, freshly prepared meals made with love and the finest ingredients. From savory rice meals to refreshing drinks and sweet desserts, we have something for everyone.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="contact-section">
+            <div class="container">
+                <h2 class="section-title">Contact Us</h2>
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <span class="icon">📍</span>
+                        <p>National Highway, Colon, Maasim, Sarangani Province</p>
+                    </div>
+                    <div class="contact-item">
+                        <span class="icon">📞</span>
+                        <p>0912-039-6593</p>
+                    </div>
+                    <div class="contact-item">
+                        <span class="icon">📘</span>
+                        <p>Bigg-C Foodhouse</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="container">
+                <p>&copy; 2026 BIG-C Foodhouse. All rights reserved.</p>
+            </div>
+        </footer>
+
+        <!-- Size Selection Modal -->
+        <div class="modal-overlay" v-if="showModal" @click.self="closeModal">
+            <div class="modal-content" v-if="selectedItem">
+                <button class="modal-close" @click="closeModal">&times;</button>
+                <div class="modal-header">
+                    <img :src="selectedItem.image" :alt="selectedItem.name" class="modal-image">
+                </div>
+                <div class="modal-body">
+                    <h2>{{ selectedItem.name }}</h2>
+                    <p class="modal-description">{{ selectedItem.description }}</p>
+                    <span class="modal-category">{{ selectedItem.category }}</span>
+
+                    <!-- Size Options -->
+                    <div v-if="selectedItem.sizes && selectedItem.sizes.length > 0" class="size-options">
+                        <h3>Available Sizes</h3>
+                        <div class="size-list">
+                            <div v-for="(size, index) in selectedItem.sizes" :key="index" class="size-item">
+                                <span class="size-name">{{ size.name }}</span>
+                                <span class="size-price">₱{{ size.price.toFixed(2) }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Single Price (no sizes) -->
+                    <div v-else class="single-price">
+                        <span v-if="selectedItem.price > 0" class="modal-price">₱{{ selectedItem.price.toFixed(2) }}</span>
+                        <span v-else class="modal-price">Ask for price</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
